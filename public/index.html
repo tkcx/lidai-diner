@@ -156,8 +156,8 @@ function house(x,w,lv,roof,wood,t){const wall=['#c9a878','#e3d2ae','#f4ead6','#e
    if(lv===2){R(k,72,26,19,wood);R(k+2,74,22,15,'#f8e7a8');for(let j=5;j<24;j+=4)R(k+j,74,1.5,15,wood)}
    if(lv===3){R(k-2,72,30,24,wood);R(k,74,26,20,'#f3e6bd');for(let j=6;j<26;j+=7)R(k+j,74,1,20,wood);for(let j=80;j<94;j+=6)R(k,j,26,1,wood)}
    if(lv===4){oval(k+13,82,13,13,wood);oval(k+13,82,10,10,'#f8e7a8');R(k+12,72,2,20,wood);R(k+3,81,20,2,wood);ring(k+8,77,10,10,wood,1.5)}}}}
-function entrance(lv,roof,wood,t){R(146,56,8,46,wood);R(206,56,8,46,wood);
- if(lv<2){R(140,52,80,6,wood);const w=Math.sin(t*2)*3;R(216,30,2,34,'#4a3426');poly(lv?'#8f2a20':'#d8c49a',[[218,32],[240+w,34],[238+w,62],[229+w/2,56],[218,62]]);text('食',229,45,12,lv?'#ffe9a8':'#33251b');for(let k=154;k<206;k+=13)poly(lv?'#7d2f24':'#a5814e',[[k,58],[k+13,58],[k+11,66+Math.sin(t*2+k)],[k+2,66]]);text(lv?'食肆':'饗',180,45,13,'#33251b')}
+function entrance(lv,roof,wood,t){R(146,56,8,46,wood);R(206,56,8,46,wood);R(154,92,52,6,wood);
+ if(lv<2){R(140,52,80,6,wood);const w=Math.sin(t*2)*3;R(216,30,2,34,'#4a3426');poly(lv?'#8f2a20':'#d8c49a',[[218,32],[240+w,34],[238+w,62],[229+w/2,56],[218,62]]);text('食',229,45,12,lv?'#ffe9a8':'#33251b');for(let k=154;k<206;k+=13)poly(lv?'#7d2f24':'#a5814e',[[k,58],[k+13,58],[k+11,66+Math.sin(t*2+k)],[k+2,66]]);R(160,36,40,18,lv?'#7d2f24':'#d8c49a');text(lv?'食肆':'饗',180,45,13,lv?'#ffe9a8':'#33251b')}
  else if(lv===3){ // 彩樓歡門
   [142,160,200,218].forEach(x=>R(x-1,26,3,30,'#8a5a32'));[[142,160],[200,218],[160,200]].forEach(([a,b])=>{ctx.strokeStyle='#8a5a32';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,44);ctx.lineTo((a+b)/2,24);ctx.lineTo(b,44);ctx.stroke()});
   for(let k=144;k<218;k+=10)oval(k,44+Math.sin(k)*2,4,4,['#c4362b','#e8b84a','#3f7f7a'][k/10%3|0]);R(140,48,80,16,wood);text('歷代食堂',180,57,11,'#ffe9a8');R(238,30,2,36,'#4a3426');R(240,32,16,30,'#2f4a7a');text('酒',248,47,11,'#fff')}
@@ -194,7 +194,7 @@ function stove(lv){
  else{box(180,342,110,22,32,lv===4?'#8d8478':'#6d6258',['','','#9a4a34','#8a8275','#2f5c8f'][lv]);for(let k=-36;k<=36;k+=24)R(180+k-9,318,18,2,'#0003')}}
 function scene(t){if(!ctx)return;const lv=P.lv,[roof,wood,clothes]=TH[lv],H=ctx.canvas.height/2;ctx.setTransform(2,0,0,2,0,0);const KY=G?rows():0;
  R(0,0,360,40,'#bfe0ea');for(let i=0;i<5;i++){const x=i*78-10;R(x+6,18,62,26,i%2?'#d9c29a':'#cbb089');poly(roof,lv?[[x,20],[x+12,6],[x+62,6],[x+74,20]]:[[x,24],[x+37,2],[x+74,24]]);R(x+28,28,16,16,'#6a4a30')}
- R(0,44,360,40,'#b7a68a');for(let i=0;i<40;i++)R((i*47)%360,48+(i*13)%32,14,4,'#a8977b');
+ R(0,40,360,56,'#b7a68a');for(let i=0;i<40;i++)R((i*47)%360,48+(i*13)%32,14,4,'#a8977b');
  [0,1,2].forEach(i=>person(((t*(18+i*7)*(i%2?-1:1)+i*137)%400+400)%400-20,56+i*9,clothes[i],i===1,true,t+i));
  if(G)[...G.seats,...G.out].forEach(s=>{if(s&&s.y<DOOR.y)person(s.x,s.y,s.c,s.fem,true,t)});
  floor(lv,H);house(0,150,lv,roof,wood,t);house(210,150,lv,roof,wood,t);entrance(lv,roof,wood,t);decor(lv,wood);
