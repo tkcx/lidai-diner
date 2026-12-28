@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>歷代食堂</title>
+<meta name="claude:search" content="歷代食堂是 2.5D 料理經營小遊戲。自選朝代開店，客人從街上走進來入座點餐，玩家挑食材、掌握火候出菜，畫面有街道、飯桌與灶台。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6ecd9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f1712" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f6ecd9;--card:#fffaf0;--ink:#33251b;--sub:#7a6654;--red:#a8322a;--line:#d8c3a0;--ok:#3a8f55;--gold:#c98a16}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1712;--card:#2c221b;--ink:#f3e7d3;--sub:#bca890;--red:#e0705f;--line:#54412f;--ok:#6cc28a;--gold:#e5b04a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"Noto Sans TC",sans-serif;user-select:none;-webkit-user-select:none}
+main{max-width:460px;margin:0 auto;padding:10px}h1{margin:2px 0;font-size:24px;color:var(--red);text-align:center;letter-spacing:5px}
+button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}.go{background:var(--red);border-color:var(--red);color:var(--bg);font-weight:700;padding:12px;width:100%;margin-top:8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;margin-top:8px}.sub{color:var(--sub);font-size:13px}.c{text-align:center}
+.hud{display:flex;justify-content:space-between;font-weight:700}.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.seat{min-height:118px;text-align:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:4px;font-size:13px}.seat .f{font-size:30px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--ok)}
+.wok{min-height:44px;font-size:28px;text-align:center}.fire{position:relative;height:16px;background:var(--line);border-radius:8px;overflow:hidden}
+.zone{position:absolute;top:0;bottom:0;background:var(--ok)}.pin{position:absolute;top:0;bottom:0;width:4px;background:var(--red);left:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.grid button{font-size:12px;padding:4px}.grid span{display:block;font-size:24px}
+canvas{display:block;width:100%;border-radius:14px;border:2px solid var(--line);margin-top:6px}.era{width:100%;margin-top:8px;text-align:left}
+.ic{width:1.25em;height:1.25em;vertical-align:-.25em}.grid span .ic{width:30px;height:30px;vertical-align:middle}
+.play canvas{width:auto;max-width:100%;max-height:50vh;margin:6px auto 0}.woks{display:grid;gap:6px;margin-top:6px}
+.wk{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:5px;text-align:center}.wk.sel{border-color:var(--gold)}.wk .wok{min-height:34px;font-size:22px;cursor:pointer}.wk .fire{height:12px}
+.wk .go{margin-top:5px;padding:7px}.wk .x{border:0;background:none;padding:2px;font-size:12px;color:var(--sub)}
+.play .grid{grid-template-columns:repeat(5,1fr);gap:4px}.play .grid button{padding:2px}
+.row{display:grid;grid-template-columns:1fr 2fr;gap:6px}.row .go,.row button{margin-top:8px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}
+main{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+/* 遊戲中：整個畫面剛好一屏，場景自動縮放 */
+body:has(.play){overflow:hidden}
+main:has(.play){height:100vh;height:100dvh;display:flex;flex-direction:column}main:has(.play) h1{display:none}
+.play{flex:1;min-height:0;display:flex;flex-direction:column}.play>*{flex:none}
+.play canvas{flex:1 1 0;min-height:0;width:100%;height:0;max-height:none;object-fit:contain;border:0;border-radius:0;margin:4px 0 0}
+.play .hud{align-items:center}.play #quit{width:auto;margin:0;padding:4px 10px;font-weight:400}
+.play #msg{font-size:12px;line-height:1.3;min-height:16px;white-space:nowrap;overflow:hidden}
+.play .woks{margin-top:2px}.play .wk{display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center}
+.play .wk .wok,.play .wk .fire{grid-column:1/-1}.play .wk .wok{display:flex;gap:8px;justify-content:center;align-items:center}.play .wk .wok .sub{margin:0}
+.play .wk .go{margin:2px 0 0;padding:8px;min-height:44px}.play .wk .x{margin:0;min-height:44px;padding:0 10px}
+.play .grid{margin-top:6px}.play .grid button{min-height:48px;font-size:11px;line-height:1.2}.play .grid span{font-size:20px}.play .grid span .ic{width:24px;height:24px}
+</style>
+</head>
+<body>
+<main><h1>歷代食堂</h1><div id="app"></div></main>
+<script>
+const I={麥:'🌾',黃牛:'🐂',綿羊:'🐑',鹽:'🧂',薑:'🫚',豆:'🫘',韭:'',雞:'🐔',魚:'🐟',桃:'🍑',花椒:'',胡麻:'',大蒜:'🧄',葡萄:'🍇',苜蓿:'☘️',豬:'🐖',胡椒:'',菠菜:'🥬',西瓜:'🍉',沙糖:'',香菜:'',核桃:'🌰',茄子:'🍆',占城稻:'🍚',番紅花:'',絲瓜:'',胡蘿蔔:'🥕',蠶豆:'🫛',黃瓜:'🥒',辣椒:'🌶️',番薯:'🍠',玉米:'🌽',南瓜:'🎃',花生:'🥜',馬鈴薯:'🥔'};
+// 表情符號不夠好認的食材，改用自繪圖示
+const IC=(()=>{const out={},mk=(n,fn)=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext&&c.getContext('2d');if(!g)return;fn(g);out[n]={c,url:c.toDataURL()}};
+ const el=(g,x,y,a,b,col,r=0)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fill()};
+ const line=(g,p,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(p[0],p[1]);g.quadraticCurveTo(p[2],p[3],p[4],p[5]);g.stroke()};
+ const bowl=(g,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(8,54);g.quadraticCurveTo(48,112,88,54);g.fill();el(g,48,54,40,13,'#5a3620')};
+ mk('胡麻',g=>{bowl(g,'#8a3b2e');for(let i=0;i<60;i++){const a=i*2.4,r=Math.sqrt(i/60);el(g,48+Math.cos(a)*r*34,48+Math.sin(a)*r*14-(1-r)*14,5,3,i%3?'#f6e7bd':'#d9b774',a)}});
+ mk('胡椒',g=>{line(g,[70,4,50,14,46,34],'#4c7a2e',5);el(g,72,18,16,8,'#5e9438',.6);bowl(g,'#b8864b');[[30,50],[46,54],[64,50],[38,40],[56,40],[48,28],[22,52],[74,52]].forEach(([x,y])=>{el(g,x,y,10,10,'#241a14');el(g,x-3,y-3,3,3,'#8b7767');line(g,[x-5,y+2,x,y+6,x+5,y],'#4a3a30',2)})});
+ mk('沙糖',g=>{bowl(g,'#3f6f8f');g.fillStyle='#c8752c';g.beginPath();g.moveTo(14,54);g.quadraticCurveTo(48,-4,82,54);g.fill();for(let i=0;i<34;i++)el(g,26+(i*37)%46,30+(i*23)%26,2.5,2.5,i%2?'#f3b765':'#8f4a14');g.fillStyle='#e29a48';g.fillRect(62,62,24,18);g.fillStyle='#f3c07a';g.fillRect(62,62,24,6)});
+ mk('番紅花',g=>{line(g,[48,94,50,74,48,56],'#4c7a2e',6);[[-.9,24,40],[0,48,28],[.9,72,40],[-.4,34,48],[.4,62,48]].forEach(([r,x,y])=>el(g,x,y,13,27,'#8e5bb5',r));el(g,48,50,10,8,'#f2c230');[[48,48,30,30,16,66],[48,48,52,16,44,4],[48,48,70,28,84,64]].forEach(p=>line(g,p,'#d6231c',5))});
+ mk('花椒',g=>{line(g,[50,6,44,24,48,40],'#6b4a2a',5);el(g,66,18,16,8,'#4f8a35',.5);[[30,52],[58,46],[76,66],[46,72],[24,76],[64,82]].forEach(([x,y])=>{el(g,x,y,13,13,'#a9372b');el(g,x,y+2,6,8,'#f0c9a0');el(g,x,y+4,4,4,'#17120f')})});
+ mk('韭',g=>{for(let i=0;i<7;i++)line(g,[40+i*3,90,28+i*7,48,8+i*14,8+(i%3)*6],i%2?'#2f7d32':'#54a043',7);line(g,[34,76,50,84,66,76],'#c9a24a',9)});
+ mk('香菜',g=>{for(const [x,y] of [[26,34],[50,20],[72,36],[38,52],[62,56]]){line(g,[48,94,48,66,x,y],'#4c8a32',4);for(let k=0;k<5;k++)el(g,x+Math.cos(k*1.26)*9,y+Math.sin(k*1.26)*8,8,7,k%2?'#67ad3f':'#4f9a35')}});
+ mk('絲瓜',g=>{line(g,[18,20,44,44,76,78],'#5d8f3a',30);for(const o of [-8,0,8])line(g,[18+o,20-o,44+o,44-o,76+o,78-o],'#2f5a22',3);line(g,[18,20,10,10,20,4],'#4c6b2a',6);el(g,78,80,8,8,'#f2c230')});
+ return out})();
+const pic=n=>IC[n]?`<img class="ic" alt="" src="${IC[n].url}">`:I[n];
+// 朝代：客人、目標、新食材說明、菜譜 [名, 食材, 價]
+const L=[
+{n:'先秦',who:1,goal:80,news:'席地而坐的年代。本地有豆、韭、花椒；西亞的麥、牛、羊已落戶。',d:[['麥飯',['麥'],8],['豆羹',['豆','鹽'],10],['炙牛肉',['黃牛','鹽'],12],['薑汁羊羹',['綿羊','薑'],12],['韭香雞羹',['雞','韭'],13],['花椒蒸魚',['魚','花椒','薑'],17],['鹽漬桃脯',['桃','鹽'],11],['椒香燉雞',['雞','花椒','薑'],17]]},
+{n:'兩漢',who:1,goal:120,news:'西域商路開通：胡麻、大蒜、葡萄、苜蓿進城了。',d:[['胡麻餅',['麥','胡麻'],14],['蒜香炙肉',['黃牛','大蒜','鹽'],18],['蒲陶漿',['葡萄'],10],['苜蓿羹',['苜蓿','鹽'],12],['蒜泥白肉',['豬','大蒜'],15],['胡麻豆粥',['豆','胡麻'],14],['韭卵雞湯',['雞','韭','鹽'],17],['薑煮鮮魚',['魚','薑','鹽'],17]]},
+{n:'隋唐',who:1,goal:160,news:'胡商雲集：胡椒、菠菜、西瓜、核桃與熬糖法到貨。',d:[['胡椒羊肉',['綿羊','胡椒','鹽'],22],['菠薐羹',['菠菜','薑'],16],['糖漬西瓜',['西瓜','沙糖'],18],['羊肉畢羅',['麥','綿羊','大蒜'],24],['香菜魚膾',['魚','香菜'],18],['胡麻胡餅',['麥','胡麻','鹽'],18],['胡麻茄子',['茄子','胡麻'],18],['核桃糖',['核桃','沙糖'],20]]},
+{n:'宋元',who:1,goal:200,news:'占城稻、絲瓜、胡蘿蔔、蠶豆、番紅花上架。',d:[['番紅花羊肉飯',['占城稻','綿羊','番紅花'],30],['薑絲絲瓜',['絲瓜','薑'],16],['胡蘿蔔燉牛',['黃牛','胡蘿蔔','鹽'],24],['東坡肉',['豬','沙糖','薑'],26],['宋嫂魚羹',['魚','胡椒','薑'],26],['鹽煮蠶豆',['蠶豆','鹽'],15],['蒜拍黃瓜',['黃瓜','大蒜'],16],['香菜魚丸湯',['魚','香菜','鹽'],22]]},
+{n:'明清',who:1,goal:250,news:'海船靠岸：辣椒、番薯、玉米、南瓜、花生、馬鈴薯。',d:[['辣子牛肉',['黃牛','辣椒','大蒜'],30],['烤番薯',['番薯'],16],['南瓜玉米羹',['南瓜','玉米'],24],['花生糖',['花生','沙糖'],24],['麻辣雞',['雞','辣椒','花椒'],30],['地三鮮',['馬鈴薯','茄子','大蒜'],30],['洋芋燉牛',['馬鈴薯','黃牛','鹽'],28],['辣炒絲瓜',['絲瓜','辣椒'],24]]}];
+const UP=[['seat','🪑 軟墊座席：客人更有耐心',150],['fire','🍳 寬口鐵鍋：火候綠區加寬',150],['sign','🏮 金字招牌：收入加兩成',200],['greet','📣 門口迎賓：客人來得更快',120],['clock','⏳ 更漏延時：營業多 15 秒',180],['pan','🛡️ 厚底鍋：燒焦也收七成',150],['runner','🏃 伶俐跑堂：收桌更快',100],['tables','🪑 加桌椅 +1',[150,250,350]],['woks','🥘 大鍋子 +1（同一道菜多出一桌）',[250,400]]];
+const nT=()=>3+(P.tables||0),nW=()=>1,cap=()=>1+(P.woks||0),rows=()=>nT()>3?128:0;
+const tx=i=>TAB[i%3],ty=i=>SEAT+(i<3?0:128),wx=()=>180;
+const zone=()=>P.fire?[.48,.86]:[.58,.8];
+const shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const TH=[['#b08d4f','#7a5a34',['#8a6d4a','#6f7d5a','#9a7b5b']],['#4a4a52','#7d2f24',['#8c2f28','#2f3f5c','#6b5a3a']],['#5b6b57','#b3342a',['#c2486a','#d08a2e','#3f7f7a']],['#3f5257','#6d4a33',['#6f8f9e','#8a8f7a','#4f5f78']],['#2f4f7a','#9c2b22',['#2f5c8f','#7a3b63','#3f6b4a']]];
+const KEY='diner3',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{}},save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
+let P=load()||{lv:0,bank:0,seat:0,fire:0,sign:0,best:{}},G=null,msg='',ctx=null;
+const $=document.getElementById('app'),q=s=>$.querySelector(s);
+// 當天菜單：本朝新菜＋前朝招牌兩道
+const menu=()=>G.menu;
+const todays=()=>[...shuffle(L[P.lv].d).slice(0,5),...(P.lv?shuffle(L[P.lv-1].d).slice(0,1):[])];
+function home(){G=null;$.className='';const l=L[P.lv];$.innerHTML=`<canvas width="720" height="440"></canvas><div class="card"><b>選擇朝代</b><div id="eras"></div></div>
+<div class="card"><b>${l.n}・菜譜</b><div class="sub">${l.news}</div><div class="sub">每天從下列菜色抽 5 道供應，另加 1 道前朝老菜。</div>${l.d.map(d=>`<div>${d[0]}　${d[1].map(x=>pic(x)+x).join('＋')}　<span class="sub">${d[2]}文</span></div>`).join('')}</div>
+<div class="card" id="shop"><b>店鋪升級</b>　🪙 ${P.bank} 文</div><div class="card sub">客人坐定點餐後：點食材下鍋 → 開火 → 指針進綠區起鍋，有 5 成小費。</div>`;
+ ctx=q('canvas').getContext('2d');
+ L.forEach((e,i)=>{const b=document.createElement('button');b.className='era';b.textContent=`${i===P.lv?'▶ ':''}${e.n}　目標 ${e.goal} 文${P.best[i]?`　最高 ${P.best[i]}${P.best[i]>=e.goal?' ⭐':''}`:''}`;if(i===P.lv)b.style.borderColor='var(--red)';b.onclick=()=>{P.lv=i;save();home()};q('#eras').append(b)});
+ UP.forEach(([k,t,cost])=>{const tier=Array.isArray(cost),lv=P[k]||0,max=tier?cost.length:1,price=tier?cost[lv]:cost,done=lv>=max,b=document.createElement('button');b.className='era';
+  b.textContent=(done?'✓ ':'')+t+(tier?`　${lv}/${max}`:'')+(done?'':`（${price}文）`);b.disabled=done||P.bank<price;b.onclick=()=>{P.bank-=price;P[k]=lv+1;save();home()};q('#shop').append(b)});
+ const go=document.createElement('button');go.className='go';go.textContent=`在${l.n}開張！`;go.onclick=()=>{start();scrollTo(0,0)};q('canvas').after(go)}
+function start(){G={t:P.clock?90:75,menu:todays(),coin:0,seats:Array(nT()).fill(null),out:[],wait:[0,4,9,2,6,11].slice(0,nT()),woks:Array.from({length:nW()},()=>({pot:[],cook:null})),sel:0,served:0};msg='客人快到了……';draw()}
+function guest(){const m=menu(),d=m[Math.random()*m.length|0],max=(P.seat?30:22);return{c:TH[P.lv][2][Math.random()*3|0],fem:Math.random()<.4,d,max,p:max,x:Math.random()<.5?-20:380,y:DOOR.sy,path:null,state:'walk'}}
+function draw(){const items=[...new Set(menu().flatMap(d=>d[1]))],[lo,hi]=zone();$.className='play';
+ $.innerHTML=`<div class="hud"><span>${L[P.lv].n}</span><span id="coin"></span><span id="time"></span><button id="quit" class="sub">打烊</button></div><canvas width="720" height="${(360+rows())*2}"></canvas>
+<div class="sub c" id="msg"></div><div class="woks" style="grid-template-columns:repeat(${G.woks.length},1fr)">${G.woks.map((w,i)=>`<div class="wk" id="k${i}"><div class="wok"></div><div class="fire"><div class="zone" style="left:${lo*100}%;width:${(hi-lo)*100}%"></div><div class="pin"></div></div><button class="go"></button><button class="x">倒掉</button></div>`).join('')}</div>
+<div class="grid">${items.map(x=>`<button data-i="${x}"><span>${pic(x)}</span>${x}</button>`).join('')}</div>`;
+ ctx=q('canvas').getContext('2d');
+ $.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const w=G.woks[G.sel];if(w.cook!==null){msg='這口鍋正在炒，點另一口空鍋';return paint()}const x=b.dataset.i,i=w.pot.indexOf(x);i<0?w.pot.push(x):w.pot.splice(i,1);paint()});
+ G.woks.forEach((w,i)=>{const k=q('#k'+i);k.querySelector('.wok').onclick=()=>{G.sel=i;paint()};k.querySelector('.go').onclick=()=>{G.sel=i;act(i)};k.querySelector('.x').onclick=()=>{G.sel=i;w.pot=[];w.cook=null;msg='鍋子清空了';paint()}});
+ q('#quit').onclick=home;paint()}
+function paint(){q('#coin').textContent=`🪙 ${G.coin}／${L[P.lv].goal}`;q('#time').textContent=`⏳ ${Math.ceil(G.t)}`;q('#msg').textContent=msg;
+ G.woks.forEach((w,i)=>{const k=q('#k'+i),c=k.querySelector('.wok'),k2=[...w.pot].sort().join(),m=Math.min(cap(),G.seats.filter(s=>s&&s.state==='sit'&&[...s.d[1]].sort().join()===k2).length),h=(w.pot.map(pic).join(' ')||'🍳')+(cap()>1?`<div class="sub">${m?`這鍋可出 ${m} 桌`:`一鍋最多 ${cap()} 桌`}</div>`:'');k.className='wk'+(G.woks.length>1&&G.sel===i?' sel':'');if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}
+  k.querySelector('.pin').style.left=Math.min(96,(w.cook||0)*100)+'%';const a=k.querySelector('.go'),t=w.cook===null?'🔥 開火':'🥢 起鍋';if(a.textContent!==t)a.textContent=t;a.disabled=!w.pot.length});
+ const sel=G.woks[G.sel].pot;$.querySelectorAll('[data-i]').forEach(b=>b.style.borderColor=sel.includes(b.dataset.i)?'var(--gold)':'')}
+function act(i){const w=G.woks[i],k=[...w.pot].sort().join(),hit=s=>s&&s.state==='sit'&&[...s.d[1]].sort().join()===k;
+ if(w.cook===null){if(!G.seats.some(hit)){msg='沒有客人點這樣的搭配';return paint()}w.cook=0;msg='看準綠區起鍋';const free=G.woks.findIndex(o=>o.cook===null);if(free>=0)G.sel=free;return paint()}
+ const c=w.cook;if(c<.4){msg='還沒熟，再等等';return paint()}
+ const list=G.seats.filter(hit).sort((a,b)=>a.p-b.p).slice(0,cap());
+ if(!list.length)msg='客人走了，這道菜浪費了';else{const [lo,hi]=zone(),perfect=c>=lo&&c<=hi,burnt=c>.92;let total=0;
+  list.forEach(s=>{const gain=Math.round(s.d[2]*(perfect?1.5:burnt?(P.pan?.7:.3):1)*(P.sign?1.2:1));total+=gain;G.served++;s.state='eat';s.eat=P.runner?1:2.5;s.gain=gain;s.fly=0;s.from=180});
+  G.coin+=total;msg=(perfect?'火候絕妙！':burnt?'燒焦了……':'上菜！')+(list.length>1?` 一鍋出 ${list.length} 桌`:'')+` +${total} 文`}
+ w.pot=[];w.cook=null;G.sel=i;paint()}
+function end(){const l=L[P.lv],win=G.coin>=l.goal,last=P.lv===L.length-1,{coin,served}=G;G=null;P.bank+=coin;P.best[P.lv]=Math.max(P.best[P.lv]||0,coin);if(win&&!last)P.lv++;save();
+ $.innerHTML=`<div class="card c"><div style="font-size:44px">${win?(last?'👑':'🎉'):'🥲'}</div><b>${win?(last?'明清也站穩腳步，名店傳世！':'生意興隆，下一朝等你！'):'還差一點，再開一天'}</b><div>出菜 ${served} 道，收入 ${coin} 文</div></div><button class="go" id="n">繼續</button>${''}`;
+ q('#n').onclick=home}
+let prev=performance.now();
+setInterval(()=>{const now=performance.now(),dt=Math.min(.2,(now-prev)/1000);prev=now;if(!G||document.hidden)return;G.t-=dt;
+ G.woks.forEach(w=>{if(w.cook!==null)w.cook=Math.min(1,w.cook+dt/3)});
+ G.seats.forEach((s,i)=>{if(!s){if((G.wait[i]-=dt)<=0)G.seats[i]=guest();return}
+  if(s.state==='walk'){if(!s.path)s.path=[[DOOR.x,DOOR.sy],[DOOR.x,DOOR.y+22],...route(i)];if(walk(s,dt)){s.state='sit';msg=`客人點了「${s.d[0]}」`}}
+  else if(s.state==='sit'){s.p-=dt;if(s.p<=0){msg='客人等太久，走了';leave(i,'💢')}}
+  else{s.fly+=dt*2;if((s.eat-=dt)<=0)leave(i,'😋')}});
+ G.out=G.out.filter(g=>!walk(g,dt));
+ G.t<=0?end():paint()},50);
+function leave(i,mood){const s=G.seats[i];s.state='leave';s.mood=mood;s.path=[...route(i).reverse().slice(1),[DOOR.x,DOOR.y+22],[DOOR.x,DOOR.sy],[s.d[2]%2?-30:390,DOOR.sy]];G.out.push(s);G.seats[i]=null;G.wait[i]=P.greet?.5:2.5}
+// 後排客人走桌間走道
+function route(i){const x=tx(i);if(i<3)return[[x,150],[x,SEAT]];const a=i%3===2?239:121;return[[a,150],[a,ty(i)],[x,ty(i)]]}
+function walk(s,dt){if(!s.path.length)return true;const [tx,ty]=s.path[0],dx=tx-s.x,dy=ty-s.y,m=Math.hypot(dx,dy),step=110*dt;
+ if(m<=step){s.x=tx;s.y=ty;s.path.shift()}else{s.x+=dx/m*step;s.y+=dy/m*step}return !s.path.length}
+// ---------- 2.5D 場景（邏輯座標 360×360，每個方塊畫頂面與正面）----------
+const DOOR={x:180,y:92,sy:70},TAB=[62,180,298],SEAT=168;
+const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+const poly=(c,p)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()};
+const oval=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,a,b,0,0,7);ctx.fill()};
+const text=(t,x,y,size=12,c='#33251b')=>{ctx.fillStyle=c;ctx.font=`${size}px system-ui,"Noto Sans TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y)};
+// 方塊：(x,y) 是底面前緣中心，d 深度，h 高度
+function box(x,y,w,d,h,top,front){oval(x,y-d/2+4,w*.62,d*.7,'#0002');R(x-w/2,y-h,w,h,front);poly(top,[[x-w/2,y-h],[x-w/2+6,y-h-d],[x+w/2-6,y-h-d],[x+w/2,y-h]]);R(x-w/2,y-h,w,2,'#ffffff30')}
+function person(x,y,c,fem,moving,t){const b=moving?Math.abs(Math.sin(t*11))*3:0,f=moving?Math.sin(t*11)*3:0;
+ oval(x,y,11,4,'#0003');R(x-6+f,y-7,4,7,'#4a3426');R(x+2-f,y-7,4,7,'#4a3426');
+ poly(c,[[x-11,y-5-b],[x-7,y-27-b],[x+7,y-27-b],[x+11,y-5-b]]);poly('#0002',[[x+1,y-5-b],[x+1,y-27-b],[x+7,y-27-b],[x+11,y-5-b]]);R(x-8,y-18-b,16,3,'#e8cf8a');
+ oval(x,y-35-b,9,9,'#f2cda0');oval(x,y-40-b,9.5,5.5,'#2b1d14');if(fem){oval(x-7,y-43-b,4,4,'#2b1d14');oval(x+7,y-43-b,4,4,'#2b1d14')}else oval(x,y-46-b,4,4,'#2b1d14');
+ R(x-4,y-35-b,2,2,'#33251b');R(x+2,y-35-b,2,2,'#33251b')}
+const ico=(n,x,y,z)=>IC[n]?ctx.drawImage(IC[n].c,x-z*.65,y-z*.65,z*1.3,z*1.3):text(I[n],x,y,z);
+const ring=(x,y,w,h,c,lw=2)=>{ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.strokeRect(x,y,w,h)};
+// 屋頂、窗、地板、陳設：依朝代
+function house(x,w,lv,roof,wood,t){const wall=['#c9a878','#e3d2ae','#f4ead6','#e6dcc4','#d9d3c6'][lv];R(x,66,w,32,wall);R(x,96,w,6,wood);
+ if(lv===0){for(let k=x;k<x+w;k+=6)poly(k%12?'#c9a35a':'#b08a44',[[k-3,70],[k+2,52],[k+9,70]]);for(let k=x+26;k<x+w-20;k+=50){R(k,76,18,14,'#4a3322');R(k+8,76,2,14,wall)}}
+ else{poly(roof,[[x-4,68],[x+4,54],[x+w-4,54],[x+w+4,68]]);for(let k=x;k<x+w;k+=8){R(k,56,3,11,'#ffffff1c');if(lv<3)oval(k+2,68,3,3,roof)}
+  if(lv===2){poly(roof,[[x,55],[x-2,45],[x+10,54]]);poly(roof,[[x+w,55],[x+w+2,45],[x+w-10,54]])}
+  for(let k=x+22;k<x+w-20;k+=46){
+   if(lv===1){R(k,74,26,16,'#5a2f22');for(let j=4;j<26;j+=6)R(k+j,74,2,16,wall);R(k,81,26,2,wall)}
+   if(lv===2){R(k,72,26,19,wood);R(k+2,74,22,15,'#f8e7a8');for(let j=5;j<24;j+=4)R(k+j,74,1.5,15,wood)}
+   if(lv===3){R(k-2,72,30,24,wood);R(k,74,26,20,'#f3e6bd');for(let j=6;j<26;j+=7)R(k+j,74,1,20,wood);for(let j=80;j<94;j+=6)R(k,j,26,1,wood)}
+   if(lv===4){oval(k+13,82,13,13,wood);oval(k+13,82,10,10,'#f8e7a8');R(k+12,72,2,20,wood);R(k+3,81,20,2,wood);ring(k+8,77,10,10,wood,1.5)}}}}
+function entrance(lv,roof,wood,t){R(146,56,8,46,wood);R(206,56,8,46,wood);
+ if(lv<2){R(140,52,80,6,wood);const w=Math.sin(t*2)*3;R(216,30,2,34,'#4a3426');poly(lv?'#8f2a20':'#d8c49a',[[218,32],[240+w,34],[238+w,62],[229+w/2,56],[218,62]]);text('食',229,45,12,lv?'#ffe9a8':'#33251b');for(let k=154;k<206;k+=13)poly(lv?'#7d2f24':'#a5814e',[[k,58],[k+13,58],[k+11,66+Math.sin(t*2+k)],[k+2,66]]);text(lv?'食肆':'饗',180,45,13,'#33251b')}
+ else if(lv===3){ // 彩樓歡門
+  [142,160,200,218].forEach(x=>R(x-1,26,3,30,'#8a5a32'));[[142,160],[200,218],[160,200]].forEach(([a,b])=>{ctx.strokeStyle='#8a5a32';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,44);ctx.lineTo((a+b)/2,24);ctx.lineTo(b,44);ctx.stroke()});
+  for(let k=144;k<218;k+=10)oval(k,44+Math.sin(k)*2,4,4,['#c4362b','#e8b84a','#3f7f7a'][k/10%3|0]);R(140,48,80,16,wood);text('歷代食堂',180,57,11,'#ffe9a8');R(238,30,2,36,'#4a3426');R(240,32,16,30,'#2f4a7a');text('酒',248,47,11,'#fff')}
+ else{R(140,46,80,18,lv===4?'#2a1a12':wood);if(lv===4)ring(142,48,76,14,'#d9a93a',1.5);text('歷代食堂',180,55,11,lv===4?'#f2cd5c':'#ffe9a8')}
+ if(lv>=2)[134,226].forEach((x,i)=>{const s=Math.sin(t*2+i)*2;R(x+s/2,64,1,6,'#33251b');if(lv===4){poly('#8a2a1e',[[x+s-8,70],[x+s+8,70],[x+s+10,86],[x+s-10,86]]);R(x+s-6,73,12,10,'#fbe3a0');R(x+s-1,86,2,8,'#c4362b')}else{oval(x+s,78,7,9,'#c4362b');R(x+s-4,68,8,2,'#e8b84a');R(x+s-4,86,8,2,'#e8b84a')}})}
+function floor(lv,H){R(0,92,360,H-92,['#b98f5f','#c49a68','#b9a48a','#9fa19a','#a9774c'][lv]);
+ if(lv<2){for(let i=0;i<90;i++)oval((i*67)%360,98+(i*29)%(H-100),2,1,'#0000001c')}
+ else if(lv<4){const z=lv===2?30:22;for(let y=104,r=0;y<H;y+=z*.7,r++){R(0,y,360,1,'#00000024');for(let x=(r%2)*z/2;x<360;x+=z)R(x,y,1,z*.7,'#00000024')}}
+ else{for(let y=106;y<H;y+=16)R(0,y,360,1,'#0000002c');for(let i=0;i<60;i++)R((i*61)%360,92+(Math.floor(i/3)*16)%(H-92),1,16,'#0000002c')}}
+function decor(lv,wood){ // 店內兩張餐桌之間與兩側的陳設
+ if(lv===0){[12,348].forEach(x=>{R(x-1.5,128,3,44,'#5b432c');oval(x,128,9,4,'#5b432c');poly('#ffb02e',[[x-4,126],[x,113],[x+4,126]])});[121,239].forEach(x=>{oval(x,132,10,12,'#8d6a4c');R(x-7,118,14,5,'#8d6a4c');R(x-9,130,18,2,'#33251b55')})}
+ if(lv===1){R(0,102,360,7,'#7d2f24');for(let x=0;x<360;x+=40)poly('#8f2a20',[[x,108],[x+40,108],[x+20,124]]);[121,239].forEach(x=>{R(x-14,128,28,30,'#8b8378');ring(x-11,131,22,24,'#4f4a42');ring(x-6,137,12,12,'#4f4a42',1.5);oval(x,143,3,3,'#4f4a42')})}
+ if(lv===2){[121,239].forEach(x=>{for(let k=-1;k<2;k++){R(x+k*13-6,116,12,46,'#6b3a24');R(x+k*13-4,119,8,38,'#f1e6cd');poly('#5f7f6a',[[x+k*13-4,150],[x+k*13,130+k*5],[x+k*13+4,150]])}});[10,350].forEach(x=>R(x-5,100,10,80,'#a8322a'))}
+ if(lv===3){[121,239].forEach((x,i)=>{R(x-12,108,24,44,'#7a5a3c');R(x-9,112,18,36,'#f4ecd8');if(i){line2(x,145,x-2,128,x+5,118);[[x+4,119],[x-3,127],[x+1,133]].forEach(p=>oval(p[0],p[1],2.5,2.5,'#c2486a'))}else{poly('#56655a',[[x-9,142],[x-2,122],[x+3,134],[x+9,126],[x+9,148],[x-9,148]])}});[14,346].forEach(x=>{box(x,172,18,8,24,'#8a5a38','#5f3b22');oval(x,135,6,9,'#8fb3a4');line2(x,128,x-4,116,x+6,108);oval(x+6,108,3,3,'#e87a93')})}
+ if(lv===4){[121,239].forEach(x=>{R(x-20,110,40,52,'#5a2c1a');for(let j=0;j<3;j++)R(x-18,112+j*17,36,14,'#c9b083');oval(x-9,121,5,5,'#2f5c8f');oval(x+9,121,4,5,'#eee');oval(x+6,138,6,4,'#3f7f7a');R(x-14,134,7,9,'#8f2a20');oval(x-6,156,5,4,'#eee');R(x+6,149,9,10,'#a8322a')});[11,349].forEach(x=>{R(x-8,108,16,54,'#b3342a');text(x<180?'賓':'客',x,124,11,'#f2cd5c');text(x<180?'至':'來',x,142,11,'#f2cd5c')})}}
+const line2=(a,b,c,d,e,f)=>{ctx.strokeStyle='#4a3426';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(a,b);ctx.quadraticCurveTo(c,d,e,f);ctx.stroke()};
+// 座具（在客人身後）與食案／餐桌（在客人身前）
+function seatProp(x,lv){const y=SEAT+2;
+ if(lv===0){poly('#c7ad68',[[x-30,y+10],[x-22,y-16],[x+22,y-16],[x+30,y+10]]);for(let k=-18;k<20;k+=6)R(x+k,y-14,1,22,'#8d7740')}
+ if(lv===1){box(x,y+6,56,20,6,'#c9b274','#7d2f24');R(x-14,y-30,28,5,'#5a2016')}
+ if(lv===2)oval(x,y-4,15,7,'#a8322a'),R(x-11,y-4,3,12,'#6b3a24'),R(x+8,y-4,3,12,'#6b3a24');
+ if(lv===3){R(x-13,y-44,3,44,'#5f3b22');R(x+10,y-44,3,44,'#5f3b22');R(x-19,y-46,38,4,'#5f3b22');R(x-4,y-42,8,26,'#7a5030');box(x,y,28,10,12,'#8a5a38','#5f3b22')}
+ if(lv===4){R(x-17,y-38,34,4,'#4a2012');R(x-17,y-38,4,30,'#4a2012');R(x+13,y-38,4,30,'#4a2012');R(x-4,y-36,8,24,'#6b2f1c');box(x,y,34,12,12,'#7a3a22','#4a2012')}}
+function table(x,lv){
+ if(lv===0){R(x-24,190,5,14,'#4a2c18');R(x+19,190,5,14,'#4a2c18');box(x,193,56,13,6,'#8a5a32','#5f3b22')}
+ if(lv===1){[-27,23].forEach(k=>R(x+k,186,4,16,'#2a100c'));box(x,190,62,17,6,'#a3271c','#2a100c');ring(x-25,170,50,11,'#1d0d0a',1)}
+ if(lv===2){R(x-32,196,6,18,'#6b3a24');R(x+26,196,6,18,'#6b3a24');box(x,200,76,23,9,'#b9774a','#8a4a2a');for(let k=-22;k<=22;k+=22)oval(x+k,196,4,2,'#6b3a24')}
+ if(lv===3){R(x-30,192,4,24,'#4a2c18');R(x+26,192,4,24,'#4a2c18');box(x,196,68,23,7,'#9a6a40','#5f3b22');R(x-28,206,56,2,'#4a2c18')}
+ if(lv===4){[-30,25].forEach(k=>R(x+k,194,6,24,'#4a2012'));box(x,200,70,25,10,'#8d4327','#5a2815');for(let k=-22;k<20;k+=8)ring(x+k,192,5,5,'#c98a58',1);box(x,226,64,7,6,'#7a3a22','#4a2012')}}
+const TOP=[182,169,168,168,166];
+function stove(lv){
+ if(lv===0){[-30,0,30].forEach(k=>R(180+k-5,322,10,24,'#4a5a48'));oval(180,320,46,15,'#5d7058')}
+ else if(lv===1){box(180,342,112,22,30,'#b7a88c','#8f7e64');for(let k=-44;k<40;k+=16)ring(180+k,318,12,10,'#5c4e3a',1)}
+ else{box(180,342,110,22,32,lv===4?'#8d8478':'#6d6258',['','','#9a4a34','#8a8275','#2f5c8f'][lv]);for(let k=-36;k<=36;k+=24)R(180+k-9,318,18,2,'#0003')}}
+function scene(t){if(!ctx)return;const lv=P.lv,[roof,wood,clothes]=TH[lv],H=ctx.canvas.height/2;ctx.setTransform(2,0,0,2,0,0);const KY=G?rows():0;
+ R(0,0,360,40,'#bfe0ea');for(let i=0;i<5;i++){const x=i*78-10;R(x+6,18,62,26,i%2?'#d9c29a':'#cbb089');poly(roof,lv?[[x,20],[x+12,6],[x+62,6],[x+74,20]]:[[x,24],[x+37,2],[x+74,24]]);R(x+28,28,16,16,'#6a4a30')}
+ R(0,44,360,40,'#b7a68a');for(let i=0;i<40;i++)R((i*47)%360,48+(i*13)%32,14,4,'#a8977b');
+ [0,1,2].forEach(i=>person(((t*(18+i*7)*(i%2?-1:1)+i*137)%400+400)%400-20,56+i*9,clothes[i],i===1,true,t+i));
+ if(G)[...G.seats,...G.out].forEach(s=>{if(s&&s.y<DOOR.y)person(s.x,s.y,s.c,s.fem,true,t)});
+ floor(lv,H);house(0,150,lv,roof,wood,t);house(210,150,lv,roof,wood,t);entrance(lv,roof,wood,t);decor(lv,wood);
+ const items=[];
+ Array.from({length:G?G.seats.length:nT()},(_,i)=>i).forEach(i=>{const x=tx(i),dy=ty(i)-SEAT,s=G&&G.seats[i],at=fn=>()=>{ctx.save();ctx.translate(0,dy);fn();ctx.restore()};items.push([ty(i)-1,at(()=>seatProp(x,lv))]);
+  items.push([212+dy,at(()=>{table(x,lv);const y=TOP[lv];if(s&&s.state==='eat'&&s.fly>=1){oval(x,y,13,5,lv<2?'#3a1a10':'#fff');oval(x,y-2,9,4,'#c9702c')}else oval(x+16,y,5,3,lv<2?'#3a1a10':'#eee')})])});
+ if(G)[...G.seats,...G.out].forEach(s=>{if(s&&s.y>=DOOR.y)items.push([s.y,()=>person(s.x,s.y+(s.state!=='walk'&&s.state!=='leave'&&lv<2?8:0),s.c,s.fem,s.state==='walk'||s.state==='leave',t)])});
+ items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
+ if(G){ctx.save();ctx.translate(0,KY);
+  R(0,262,360,98,['#8d7658','#8f8069','#8f8577','#7f8480','#6f6a66'][lv]);for(let x=0;x<360;x+=30)R(x,262,1,98,'#0000001f');for(let y=280;y<360;y+=20)R(0,y,360,1,'#0000001f');
+  const cn=[['#b08a5a','#6e5034'],['#a3271c','#2a100c'],['#d8b07a','#855a35'],['#b98a5c','#6a452a'],['#8d4327','#4a2012']][lv];box(54,262,108,14,22,...cn);box(306,262,108,14,22,...cn);
+  [...new Set(menu().flatMap(d=>d[1]))].forEach((n,i)=>{const r=i>>1,x=i%2?258+(r%4)*25:27+(r%4)*25,y=228-(r>3?20:0);oval(x,y+7,11,4,'#4a2c18');ico(n,x,y,15)});
+  const cooking=G.woks.some(w=>w.cook!==null),chefX=nW()===2?180:wx(G.sel)+(cooking?-4:Math.sin(t*1.3)*20);person(chefX,300,'#f4efe4',false,!cooking,t);R(chefX-8,252,16,8,'#fff');
+  G.woks.forEach((w,j)=>{const x=wx(j),k=1+(cap()-1)*.22;ctx.save();ctx.translate(x,342);ctx.scale(k,k);ctx.translate(-180,-342);
+   stove(lv);R(160,322,40,16,'#2a1a12');if(w.cook!==null)for(let m=0;m<4;m++){const a=166+m*9,h=10+Math.sin(t*14+m*2)*4;poly('#ff8a1e',[[a-5,337],[a,337-h],[a+5,337]]);poly('#ffd84a',[[a-2,337],[a,337-h*.6],[a+2,337]])}
+   oval(180,304,30,10,'#222');oval(180,301,25,7,'#3d3d3d');w.pot.forEach((n,i)=>ico(n,180+(i-(w.pot.length-1)/2)*16,299-(w.cook===null?0:Math.abs(Math.sin(t*9+i))*9),15));
+   if(w.cook!==null)for(let m=0;m<3;m++){const u=(t*.8+m/3)%1;oval(166+m*14+Math.sin(u*6)*4,292-u*34,4+u*5,4+u*5,`rgba(255,255,255,${.5*(1-u)})`)}
+   ctx.restore()});
+  ctx.restore();
+  G.seats.forEach((s,i)=>{const x=tx(i),dy=ty(i)-SEAT;if(!s)return;ctx.save();ctx.translate(0,dy);
+   if(s.state==='sit'){R(x-54,74,108,42,'#fffaf0');ring(x-54,74,108,42,'#c9ad7a',1);poly('#fffaf0',[[x-6,115],[x+6,115],[x,123]]);text(s.d[0],x,83,11);s.d[1].forEach((n,k)=>ico(n,x+(k-(s.d[1].length-1)/2)*22,99,14));R(x-46,110,92,3,'#d8c3a0');R(x-46,110,92*s.p/s.max,3,s.p<7?'#b3362c':'#3a8f55')}
+   if(s.state==='eat'){const u=Math.min(1,s.fly);if(u<1){const a=s.from||180,b=296+KY-dy;text('🍲',a+(x-a)*u,b+(182-b)*u-Math.sin(u*3.14)*40,22)}else text(`+${s.gain}文`,x,108-Math.min(1,s.fly-1)*12,15,'#4a2400')}ctx.restore()});
+  G.out.forEach(s=>text(s.mood,s.x,s.y-58,16))}}
+(function frame(){scene(performance.now()/1000);requestAnimationFrame(frame)})();
+var _;const boot=d=>{if(d&&d.P)P={best:{},...d.P};if(d&&d.G&&d.G.woks){G=d.G;msg='';draw()}else home()};
+window.claude?.hot?.snapshot(()=>({P,G}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
